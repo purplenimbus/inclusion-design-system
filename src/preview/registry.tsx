@@ -42,6 +42,7 @@ export const NAV_GROUPS: NavGroup[] = [
     { id: 'inputs', name: 'Inputs', description: 'Floating text, numeric, and editable currency fields.', Page: lazy(() => import('./demos/inputs')) },
     { id: 'input-groups', name: 'Input groups', description: 'Flush, segmented fields with addons, native selects, and compact actions.', Page: lazy(() => import('./demos/input-groups')) },
     { id: 'combobox', name: 'Combobox', description: 'Searchable single-select for long lists, with keyboard navigation, keywords and match highlighting.', Page: lazy(() => import('./demos/combobox')) },
+    { id: 'contact-fields', name: 'Phone & address', description: 'Phone number with a country picker (stored as E.164) and postal address fields with a Nigerian state picker.', Page: lazy(() => import('./demos/contact-fields')) },
     { id: 'search-inputs', name: 'Search inputs', description: 'Native search fields with shared labels, clear controls, and local filtering examples.', Page: lazy(() => import('./demos/search-inputs')) },
     { id: 'selection-controls', name: 'Radio & checkboxes', description: 'Native radio buttons, checkboxes, and icon-and-text choice groups with local form examples.', Page: lazy(() => import('./demos/selection-controls')) },
     { id: 'weekly-availability', name: 'Weekly availability', description: 'Controlled seven-day recurring same-day time ranges with local validation and edit states.', Page: lazy(() => import('./demos/weekly-availability')) },

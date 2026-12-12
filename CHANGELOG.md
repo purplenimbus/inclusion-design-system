@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- New `PhoneInput`: country picker plus number, always reports E.164; handles 0803…, spaces and pasted +234….
+- New `AddressFields`: street, landmark, area, city and a Nigerian state picker; postcode and free-text region elsewhere; `formatAddress` for one-line display.
+
 ## 1.1.0
 
 - New `Combobox`: a searchable single-select for long lists (banks, countries), with keywords, match highlighting and keyboard navigation.
