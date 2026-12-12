@@ -1,4 +1,4 @@
-import { forwardRef, useMemo, type ReactNode } from 'react';
+import { forwardRef, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { InputGroup, InputGroupInput, InputGroupSelect } from './input-group';
 import type { FieldSize } from './field-size';
 
@@ -99,19 +99,37 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
   const country = parsed.country ?? fallback;
   const national = parsed.national;
 
+  // What the box shows is what the person typed ("0803", "+44 79"), not a re-render of the
+  // stored value: otherwise a leading 0 or a lone "+" would vanish on every keystroke.
+  // It's tidied (0 dropped, grouped) on blur, and replaced when the value changes from outside.
+  const display = (v: string) => {
+    const p = parsePhone(v, countries, defaultCountry);
+    return group(p.national, (p.country ?? fallback).groups);
+  };
+  const [text, setText] = useState(() => display(value));
+  const lastEmitted = useRef(value);
+  useEffect(() => {
+    if (value !== lastEmitted.current) {
+      lastEmitted.current = value;
+      setText(display(value));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
+
   function emit(next: PhoneCountry, typed: string) {
     let digits = typed.replace(/\D/g, '');
-    // A pasted international number picks its own country.
+    // A typed or pasted international number picks its own country.
     if (typed.trim().startsWith('+')) {
       const pasted = parsePhone(typed, countries, next.code);
-      if (pasted.country) {
-        next = pasted.country;
-        digits = pasted.national;
-      }
+      if (!pasted.country) return; // still typing the calling code: keep the text, report nothing yet
+      next = pasted.country;
+      digits = pasted.national;
     }
     digits = digits.replace(/^0+/, '');
     if (next.length) digits = digits.slice(0, next.length);
-    onChange(toE164(next, digits), { country: next, national: digits, complete: next.length ? digits.length === next.length : digits.length >= 6 });
+    const e164 = toE164(next, digits);
+    lastEmitted.current = e164;
+    onChange(e164, { country: next, national: digits, complete: next.length ? digits.length === next.length : digits.length >= 6 });
   }
 
   return (
@@ -119,7 +137,11 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
       <InputGroupSelect
         aria-label={`${label}: country`}
         value={country.code}
-        onChange={(event) => emit(countries.find((c) => c.code === event.currentTarget.value) ?? fallback, national)}
+        onChange={(event) => {
+          const next = countries.find((c) => c.code === event.currentTarget.value) ?? fallback;
+          emit(next, national);
+          setText(group(national, next.groups));
+        }}
         autoComplete="tel-country-code"
       >
         {countries.map((c) => (
@@ -132,8 +154,12 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
         inputMode="tel"
         autoComplete={autoComplete}
         required={required}
-        value={group(national, country.groups)}
-        onChange={(event) => emit(country, event.currentTarget.value)}
+        value={text}
+        onChange={(event) => {
+          setText(event.currentTarget.value);
+          emit(country, event.currentTarget.value);
+        }}
+        onBlur={() => setText(display(lastEmitted.current))}
       />
       {name ? <input type="hidden" name={name} value={value} /> : null}
     </InputGroup>
