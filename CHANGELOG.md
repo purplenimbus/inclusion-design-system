@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+- Chat: `ChatBubble` (mine / assistant / other, with photo or file, time, sending/sent/failed and retry), `ChatThread` (sticks to the bottom, "New messages" pill, keeps your place when older messages load), `ChatComposer` (grows as you type, Enter sends, attach), `QuickReplies`, `TypingIndicator`, `ChatDivider`.
+- `Drawer`: right-hand sheet, full screen on phones; Radix Dialog underneath (focus trap, Esc).
+
 ## 1.2.2
 
 - PhoneInput: the picked country no longer snaps back (empty number, or +1 Canada vs US); the box keeps what was typed (a leading 0, a lone "+" while typing +44…) and tidies it on blur; typing "+1 604…" now switches the country instead of swallowing the "+".
