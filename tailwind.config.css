@@ -1,0 +1,8 @@
+/*
+ * Tailwind v4 CSS configuration entry point.
+ * Includes Tailwind, the generated @theme, light/dark variables,
+ * fonts, animation styles, typography plugin, and component @source scanning.
+ * Import this OR src/index.css, not both.
+ * Edit tokens.json and run pnpm tokens to change the theme.
+ */
+@import "./src/index.css";
