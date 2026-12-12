@@ -1,6 +1,6 @@
 {
   "name": "@purplenimbus/inclusion-design-system",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Inclusion design system: React components, design tokens and Tailwind v4 theme, shipped as TypeScript source.",
   "license": "UNLICENSED",
   "repository": {

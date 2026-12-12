@@ -37,7 +37,7 @@ export interface ComboboxProps {
 
 /** Lowercase, strip accents and punctuation, so "guaranty-trust" finds "Guaranty Trust". */
 function normalize(text: string): string {
-  return text.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
 /** Rank: label starts with the query, then a word in the label does, then anywhere in label/description/keywords. */

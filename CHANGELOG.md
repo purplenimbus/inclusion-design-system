@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- Combobox: accent-insensitive matching now uses a Unicode property escape, so the regex survives any bundler or charset.
+
 ## 1.2.0
 
 - New `PhoneInput`: country picker plus number, always reports E.164; handles 0803…, spaces and pasted +234….
