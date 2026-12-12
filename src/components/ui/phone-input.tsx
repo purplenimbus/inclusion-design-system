@@ -96,8 +96,11 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
 }, ref) {
   const fallback = countries.find((c) => c.code === defaultCountry) ?? countries[0];
   const parsed = useMemo(() => parsePhone(value, countries, defaultCountry), [value, countries, defaultCountry]);
-  const country = parsed.country ?? fallback;
   const national = parsed.national;
+  // The picked country is kept in state, not re-read from the value: an empty number has no
+  // country in it, and +1 is shared by Canada and the US, so re-reading would snap the
+  // picker back after every choice.
+  const [country, setCountry] = useState<PhoneCountry>(() => parsed.country ?? fallback);
 
   // What the box shows is what the person typed ("0803", "+44 79"), not a re-render of the
   // stored value: otherwise a leading 0 or a lone "+" would vanish on every keystroke.
@@ -112,6 +115,8 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
     if (value !== lastEmitted.current) {
       lastEmitted.current = value;
       setText(display(value));
+      const from = parsePhone(value, countries, defaultCountry).country;
+      if (from) setCountry((current) => (current.dial === from.dial ? current : from));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
@@ -127,6 +132,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
     }
     digits = digits.replace(/^0+/, '');
     if (next.length) digits = digits.slice(0, next.length);
+    setCountry(next);
     const e164 = toE164(next, digits);
     lastEmitted.current = e164;
     onChange(e164, { country: next, national: digits, complete: next.length ? digits.length === next.length : digits.length >= 6 });
