@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0
+
+- Rich messages (`rich-message`): `MessageLocation` (OpenStreetMap embed, no key), `MessageDocument`, `MessageList` (pick-list, collapses past 4 rows), `MessageCard` (image, label/value lines, action or link buttons, footer) and `MessageChart` (bar or line, plain SVG, money or number formatting, tap a column for values). `RichMessage` renders any `RichPart`; list and button taps call `onAction(id, label)`.
+- `ChatBubble` takes `rich` to show one above the text.
+- Chat demo page.
+
 ## 1.3.0
 
 - Chat: `ChatBubble` (mine / assistant / other, with photo or file, time, sending/sent/failed and retry), `ChatThread` (sticks to the bottom, "New messages" pill, keeps your place when older messages load), `ChatComposer` (grows as you type, Enter sends, attach), `QuickReplies`, `TypingIndicator`, `ChatDivider`.

@@ -24,6 +24,7 @@ export const NAV_GROUPS: NavGroup[] = [
   { name: 'Navigation & messages', entries: [
     { id: 'breadcrumbs', name: 'Breadcrumbs', description: 'Labeled semantic breadcrumb trails with native links, a current page, optional icons, and local preview destinations.', Page: lazy(() => import('./demos/breadcrumbs')) },
     { id: 'menus', name: 'Menus, dropdowns & filters', description: 'Accessible dropdown menus, left-aligned vertical and icon-only choices, compact and nested navigation, count/status indicators, filter chips, dropdown filters, and local results.', Page: lazy(() => import('./demos/menus')) },
+    { id: 'chat', name: 'Chat & rich messages', description: 'Chat bubbles with rich parts: OpenStreetMap location, document, pick-list, action card and bar/line charts. Taps on list rows and card buttons come back as replies.', Page: lazy(() => import('./demos/chat')) },
     { id: 'banners', name: 'Banners', description: 'Small and large message surfaces with optional icons, dismissal, and working local primary or secondary actions.', Page: lazy(() => import('./demos/banners')) },
   ] },
   { name: 'Overlays', entries: [

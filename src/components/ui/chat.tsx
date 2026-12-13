@@ -35,6 +35,8 @@ export interface ChatBubbleProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
   meta?: ReactNode;
   status?: ChatStatus;
   attachment?: ChatAttachment | null;
+  /** A map, document, list, card or chart (see `RichMessage`), shown above the text. */
+  rich?: ReactNode;
   /** Shown under a failed bubble. */
   onRetry?: () => void;
 }
@@ -54,7 +56,7 @@ const statusIcon: Record<ChatStatus, { icon: typeof Check; label: string }> = {
 
 /** One message. Text keeps its line breaks; long words wrap instead of overflowing. */
 export const ChatBubble = forwardRef<HTMLDivElement, ChatBubbleProps>(function ChatBubble(
-  { side, children, sender, meta, status, attachment, onRetry, className, ...props },
+  { side, children, sender, meta, status, attachment, rich, onRetry, className, ...props },
   ref,
 ) {
   const mine = side === 'mine';
@@ -65,6 +67,7 @@ export const ChatBubble = forwardRef<HTMLDivElement, ChatBubbleProps>(function C
       <div
         className={cn(
           'max-w-[85%] overflow-hidden rounded-2xl text-sm [overflow-wrap:anywhere]',
+          rich ? 'w-80' : null,
           bubbleSides[side],
           status === 'sending' && 'opacity-70',
           status === 'failed' && 'ring-2 ring-destructive/60',
@@ -87,6 +90,7 @@ export const ChatBubble = forwardRef<HTMLDivElement, ChatBubbleProps>(function C
             <span className="truncate">{attachment.name ?? 'File'}</span>
           </a>
         )}
+        {rich && <div className="p-1.5 pb-0 last:pb-1.5">{rich}</div>}
         {children != null && children !== '' && <div className="whitespace-pre-wrap px-4 py-2.5">{children}</div>}
       </div>
       {(meta || Status) && (
