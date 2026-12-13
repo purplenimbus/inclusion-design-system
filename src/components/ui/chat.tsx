@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Check, CheckCheck, CircleAlert, Clock, FileText, Paperclip } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, CheckCheck, CircleAlert, Clock, FileText, LoaderCircle, Paperclip } from 'lucide-react';
 import {
   forwardRef,
   useCallback,
@@ -68,26 +68,29 @@ export const ChatBubble = forwardRef<HTMLDivElement, ChatBubbleProps>(function C
         className={cn(
           'max-w-[85%] overflow-hidden rounded-2xl text-sm [overflow-wrap:anywhere]',
           rich ? 'w-80' : null,
+          attachment?.kind === 'image' && 'w-72',
           bubbleSides[side],
-          status === 'sending' && 'opacity-70',
+          status === 'sending' && !attachment && 'opacity-70',
           status === 'failed' && 'ring-2 ring-destructive/60',
         )}
       >
         {sender && side === 'other' && <span className="block px-4 pt-2.5 text-xs font-medium text-muted-foreground">{sender}</span>}
-        {attachment?.kind === 'image' && (
-          <a href={attachment.url} target="_blank" rel="noreferrer" className="block">
-            <img src={attachment.url} alt={attachment.name ?? 'Photo'} loading="lazy" className="max-h-72 w-full object-cover" />
-          </a>
-        )}
+        {attachment?.kind === 'image' && <BubbleImage key={attachment.url} attachment={attachment} uploading={status === 'sending'} />}
         {attachment?.kind === 'file' && (
           <a
-            href={attachment.url}
+            href={status === 'sending' ? undefined : attachment.url}
             target="_blank"
             rel="noreferrer"
-            className={cn('mx-2 mt-2 flex items-center gap-2 rounded-xl px-3 py-2 underline-offset-2 hover:underline', mine ? 'bg-primary-foreground/15' : 'bg-background/70')}
+            aria-busy={status === 'sending' || undefined}
+            className={cn('mx-2 mt-2 flex items-center gap-2 rounded-xl px-3 py-2 underline-offset-2', status !== 'sending' && 'hover:underline', mine ? 'bg-primary-foreground/15' : 'bg-background/70')}
           >
-            <FileText className="size-4 shrink-0" aria-hidden="true" />
+            {status === 'sending' ? (
+              <LoaderCircle className="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+            ) : (
+              <FileText className="size-4 shrink-0" aria-hidden="true" />
+            )}
             <span className="truncate">{attachment.name ?? 'File'}</span>
+            {status === 'sending' && <span className="shrink-0 text-xs opacity-80">Uploading…</span>}
           </a>
         )}
         {rich && <div className="p-1.5 pb-0 last:pb-1.5">{rich}</div>}
@@ -109,6 +112,44 @@ export const ChatBubble = forwardRef<HTMLDivElement, ChatBubbleProps>(function C
     </div>
   );
 });
+
+/**
+ * A photo in a bubble: keeps its space with a soft placeholder until it has loaded (no
+ * jump or blank flash), and shows a spinner over it while it is still uploading.
+ */
+function BubbleImage({ attachment, uploading }: { attachment: ChatAttachment; uploading: boolean }) {
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <a href={uploading ? undefined : attachment.url} target="_blank" rel="noreferrer" aria-busy={uploading || !loaded || undefined} className="relative block min-h-40 bg-muted">
+      {!loaded && !failed && <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-muted motion-reduce:animate-none" />}
+      {failed ? (
+        <span className="flex h-40 items-center justify-center gap-2 text-xs text-muted-foreground">
+          <CircleAlert className="size-4" aria-hidden="true" />
+          Photo not available
+        </span>
+      ) : (
+        <img
+          src={attachment.url}
+          alt={attachment.name ?? 'Photo'}
+          loading="lazy"
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+          className={cn('max-h-72 w-full object-cover transition-opacity duration-150 motion-reduce:transition-none', loaded ? 'opacity-100' : 'opacity-0')}
+        />
+      )}
+      {uploading && (
+        <span className="absolute inset-0 flex items-center justify-center bg-foreground/30">
+          <span className="flex items-center gap-2 rounded-full bg-background/90 px-3 py-1.5 text-xs font-medium text-foreground">
+            <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+            Uploading…
+          </span>
+        </span>
+      )}
+    </a>
+  );
+}
 
 /* ------------------------------------------------------------ quick replies */
 
@@ -351,7 +392,7 @@ export const ChatComposer = forwardRef<HTMLTextAreaElement, ChatComposerProps>(f
             />
             <button
               type="button"
-              aria-label="Attach a photo"
+              aria-label={accept === 'image/*' ? 'Attach a photo' : 'Attach a file'}
               disabled={disabled}
               onClick={() => file.current?.click()}
               className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:opacity-50"
